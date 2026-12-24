@@ -1,11 +1,12 @@
-# actions-runner-wyrdbound
+# actions-runner-godot
 
-[![License](https://img.shields.io/github/license/Addono/actions-runner-wyrdbound?style=flat-square)](https://github.com/Addono/actions-runner-wyrdbound/blob/main/LICENSE)
-![GitHub Workflow Status - CI](https://img.shields.io/github/actions/workflow/status/Addono/actions-runner-wyrdbound/ci.yml?style=flat-square)
-![GitHub Workflow Status - Release](https://img.shields.io/github/actions/workflow/status/Addono/actions-runner-wyrdbound/release.yml?style=flat-square)
+[![License](https://img.shields.io/github/license/Addono/actions-runner-godot?style=flat-square)](https://github.com/Addono/actions-runner-godot/blob/main/LICENSE)
+![GitHub Workflow Status - CI](https://img.shields.io/github/actions/workflow/status/Addono/actions-runner-godot/ci.yml?style=flat-square)
+![GitHub Workflow Status - Release](https://img.shields.io/github/actions/workflow/status/Addono/actions-runner-godot/release.yml?style=flat-square)
 
-GitHub Actions ARC runner image with Godot 4.8 and the runtime packages used by
-[wyrdbound](https://github.com/Addono/wyrdbound) CI baked in.
+Generic GitHub Actions ARC runner image with Godot 4.8 and the runtime packages
+needed by Godot CI baked in. Suitable as a base image for any Godot 4.8 project
+running on Actions Runner Controller.
 
 The image is derived from `ghcr.io/actions/actions-runner:2.339.1` and installs:
 
@@ -15,20 +16,20 @@ The image is derived from `ghcr.io/actions/actions-runner:2.339.1` and installs:
   `libxkbcommon0`
 
 It keeps the stock Actions runner user (`runner`), `/home/runner/run.sh`, runner
-binaries and .NET externals, so it works as a drop-in ARC runner image with the
-chart's DinD mode.
+binaries, .NET externals and `python3`, so it works as a drop-in ARC runner image
+with the chart's DinD mode.
 
 ## Usage in ARC
 
 ```yaml
 containers:
   - name: runner
-    image: ghcr.io/addono/actions-runner-wyrdbound:1.0.0
+    image: ghcr.io/addono/actions-runner-godot:2.0.0
     command: ["/home/runner/run.sh"]
 ```
 
 Images are published to GitHub Container Registry at
-[`ghcr.io/addono/actions-runner-wyrdbound`](https://github.com/Addono/actions-runner-wyrdbound/pkgs/container/actions-runner-wyrdbound)
+[`ghcr.io/addono/actions-runner-godot`](https://github.com/Addono/actions-runner-godot/pkgs/container/actions-runner-godot)
 and are public.
 
 ## Tags
@@ -47,9 +48,9 @@ for non-major updates after CI passes.
 ## Local build
 
 ```bash
-docker build --platform linux/amd64 -t actions-runner-wyrdbound:local .
+docker build --platform linux/amd64 -t actions-runner-godot:local .
 docker run --rm -v "$PWD/scripts/verify-image.sh:/tmp/verify-image.sh:ro" \
-  --entrypoint /bin/bash actions-runner-wyrdbound:local /tmp/verify-image.sh
+  --entrypoint /bin/bash actions-runner-godot:local /tmp/verify-image.sh
 ```
 
 ## Updating Godot

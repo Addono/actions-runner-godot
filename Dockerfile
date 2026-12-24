@@ -34,8 +34,8 @@ RUN set -eux; \
     rm -rf /var/lib/apt/lists/*; \
     godot --version
 
-LABEL org.opencontainers.image.source="https://github.com/Addono/actions-runner-wyrdbound" \
-      org.opencontainers.image.title="actions-runner-wyrdbound" \
+LABEL org.opencontainers.image.source="https://github.com/Addono/actions-runner-godot" \
+      org.opencontainers.image.title="actions-runner-godot" \
       org.opencontainers.image.description="GitHub Actions ARC runner image with Godot 4.8 and runtime packages" \
       org.opencontainers.image.version="${VERSION}"
 
