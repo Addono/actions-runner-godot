@@ -1,6 +1,6 @@
 {
   "name": "actions-runner-godot",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "GitHub Actions ARC runner image with Godot 4.8 and runtime packages baked in",
   "repository": "https://github.com/Addono/actions-runner-godot",
