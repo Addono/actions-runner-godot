@@ -1,17 +1,59 @@
 name: Dependabot auto-merge
 
 on:
-  pull_request_target:
+  workflow_run:
+    workflows:
+      - CI
     types:
-      - opened
-      - reopened
-      - synchronize
+      - completed
 
 permissions:
-  contents: read
+  contents: write
+  pull-requests: write
+  actions: read
 
 jobs:
-  test:
+  dependabot:
+    name: Auto-merge Dependabot PRs
     runs-on: ubuntu-latest
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+
     steps:
-      - run: echo hi
+      - name: Merge non-major Dependabot PR and trigger release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          pr_json="$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '.[0] // empty')"
+          if [ -z "$pr_json" ]; then
+            echo "No pull request found for $HEAD_SHA"
+            exit 0
+          fi
+          login="$(printf '%s' "$pr_json" | jq -r '.user.login')"
+          if [ "$login" != "dependabot[bot]" ]; then
+            echo "Not a Dependabot pull request ($login); skipping"
+            exit 0
+          fi
+          pr_number="$(printf '%s' "$pr_json" | jq -r '.number')"
+          title="$(printf '%s' "$pr_json" | jq -r '.title')"
+          if python3 - "$title" <<'PY'
+          import re
+          import sys
+          title = sys.argv[1]
+          old = re.search(r" from v?(\d+)", title)
+          new = re.search(r" to v?(\d+)", title)
+          major_update = bool(old and new and int(new.group(1)) > int(old.group(1)))
+          print(f"major_update={major_update}")
+          sys.exit(0 if major_update else 1)
+          PY
+          then
+            echo "Major Dependabot update requires manual review; skipping"
+            exit 0
+          fi
+          gh pr merge "$pr_number" --repo "$REPO" --squash --delete-branch
+          gh api --method POST "repos/$REPO/dispatches" \
+            -f event_type=dependabot-merged
