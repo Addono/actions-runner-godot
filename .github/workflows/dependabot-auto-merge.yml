@@ -10,7 +10,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
-  actions: write
+  actions: read
   checks: read
 
 concurrency:
@@ -38,7 +38,9 @@ jobs:
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
-          for i in $(seq 1 60); do
+          attempt=0
+          while [ "$attempt" -lt 60 ]; do
+            attempt=$((attempt + 1))
             status="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&per_page=1" \
               --jq '.workflow_runs[0] | if . then .status + ":" + (.conclusion // "") else "missing:" end')"
             echo "CI status: $status"
@@ -67,4 +69,6 @@ jobs:
         if: steps.metadata.outputs.update-type != 'version-update:semver-major'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh workflow run release.yml --ref main
+        run: |
+          gh api --method POST "repos/${{ github.repository }}/dispatches" \
+            -f event_type=dependabot-merged
