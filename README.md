@@ -4,11 +4,11 @@
 ![GitHub Workflow Status - CI](https://img.shields.io/github/actions/workflow/status/Addono/actions-runner-godot/ci.yml?style=flat-square)
 ![GitHub Workflow Status - Release](https://img.shields.io/github/actions/workflow/status/Addono/actions-runner-godot/release.yml?style=flat-square)
 
-Generic GitHub Actions ARC runner image with Godot 4.8 and the runtime packages
+GitHub Actions ARC runner image with Godot 4.8 and the runtime packages
 needed by Godot CI baked in. Suitable as a base image for any Godot 4.8 project
 running on Actions Runner Controller.
 
-The image is derived from `ghcr.io/actions/actions-runner:2.339.1` and installs:
+The image is derived from `ghcr.io/actions/actions-runner` and installs:
 
 - Godot `4.8-stable` at `/usr/local/bin/godot` (SHA-512 verified at build time)
 - Godot runtime packages: `libfontconfig1`, `xvfb`, `xauth`, `mesa-vulkan-drivers`,
